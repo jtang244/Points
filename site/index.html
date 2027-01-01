@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Transfer Radar • Bilt & Chase</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1080px,92%);background:#f5f6f1;color:#122e32;font:16px/1.45 system-ui}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #ccd6cf}header b{font-size:20px;letter-spacing:-1px}
+small,footer,p{color:#51696a}h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.055em;margin:34px 0 0}p{margin:4px 0 22px}
+nav{margin:24px 0}button,input{padding:11px 16px;border-radius:24px;border:1px solid #cad5d0;background:white;font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer}button[aria-pressed=true]{background:#12383a;color:white}
+section{background:#10383b;color:white;border-radius:20px;padding:26px;background-image:repeating-radial-gradient(circle at 94% 110%,transparent 0 29px,#8de4bf19 30px 31px)}
+section small,section a{color:#bdf7ce}section h2{margin:6px 0;font-size:24px}
+h2{letter-spacing:-.04em;margin:32px 0 14px}
+article{display:grid;grid-template-columns:8% 34% 23% 18% 17%;align-items:center;padding:16px;border-bottom:1px solid #dfe6df;background:white}
+article:first-child{border-radius:14px 14px 0 0}article:last-child{border-radius:0 0 14px 14px}
+article small{display:block}strong{font-size:20px;color:#007659}a{color:inherit;text-underline-offset:3px}
+i{display:block;width:85%;height:5px;border-radius:5px;background:linear-gradient(to right,#20a67e var(--w),#e4ebe7 var(--w));margin-top:6px}
+section article{color:#163238;margin-top:12px;border-radius:12px}section article :is(a,small){color:#31565a}
+footer{padding:24px 0 60px;font-size:14px}#more{display:block;margin:18px auto}#more[hidden]{display:none}
+@media(max-width:700px){article{grid-template-columns:15% 55% 30%;padding:14px 8px;font-size:14px;row-gap:10px}article span:nth-child(4){grid-column:2}section{padding:16px}input{width:100%}button{padding:9px 12px}}
+</style>
+<header><b>◉ &nbsp;Transfer Radar</b><small id=stamp>Source checked 2027-01-01</small></header>
+<h1>Point transfer bonuses</h1>
+<p>Compare Bilt Rewards and Chase Ultimate Rewards offers with their historical highs.</p>
+<nav><div><button aria-pressed=true>All</button> <button>Bilt</button> <button>Chase</button></div>
+<input type=search placeholder="Search partners" aria-label="Search partners"></nav>
+<section><small id=day></small><div id=live></div></section>
+<div class=line><h2>All-time leaderboard</h2><small id=count></small></div>
+<p>Ranked by maximum bonus since 2019. Equal bonuses share a rank. The bar shows each offer as a share of its bank and partner’s record.</p>
+<div id=list></div><button id=more>Show more offers</button>
+<footer>Data from <a href="https://frequentmiler.com/current-point-transfer-bonuses/">Frequent Miler</a>. Coverage may be incomplete. Check <a href="https://www.transferbonus.com/bonuses/">Transferbonus.com</a> for additional reports. Dates include the last listed day in Eastern time. Confirm eligibility, exact cutoff, transfer ratio and award availability in your account. Larger bonuses can still yield less travel value.</footer>
+<script>
+const offers=[
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2026-11-17",
+  "end": "2026-12-30",
+  "bonus": 40.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/40-percent-transfer-bonus-chase-ultimate-rewards-virgin-atlantic-flying-club/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2026-11-01",
+  "end": "2026-12-03",
+  "bonus": 80.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-offering-80-bonus-when-transferring-points-to-ihg-but-dont/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Wyndham",
+  "start": "2026-11-01",
+  "end": "2026-12-03",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-chase-ultimate-rewards-to-wyndham-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2026-11-01",
+  "end": "2026-12-01",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-30-bonus-when-transferring-chase-ultimate-rewards-to-avios-programs-ba-iberia-aer-lingus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Iberia Avios",
+  "start": "2026-11-01",
+  "end": "2026-12-01",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-30-bonus-when-transferring-chase-ultimate-rewards-to-avios-programs-ba-iberia-aer-lingus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Aer Lingus Avios",
+  "start": "2026-11-01",
+  "end": "2026-12-01",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-30-bonus-when-transferring-chase-ultimate-rewards-to-avios-programs-ba-iberia-aer-lingus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2026-09-15",
+  "end": "2026-10-15",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/70-percent-transfer-bonus-chase-ultimate-rewards-marriott-bonvoy/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Amtrak Guest Rewards",
+  "start": "2026-10-01",
+  "end": "2026-10-01",
+  "bonus": 125.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-october-2026-transfer-bonuses-for-amtrak-hilton-free-hilton-status-challenge/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Hilton",
+  "start": "2026-10-01",
+  "end": "2026-10-01",
+  "bonus": 200.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-october-2026-transfer-bonuses-for-amtrak-hilton-free-hilton-status-challenge/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2026-08-12",
+  "end": "2026-09-30",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-20-bonus-when-transferring-chase-ultimate-rewards-to-air-canada-aeroplan-stack-with-10-cardholder-bonus/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2026-09-01",
+  "end": "2026-09-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-up-to-100-transfer-bonus-to-virgin/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2026-07-31",
+  "end": "2026-08-31",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-is-offering-a-70-100-transfer-bonus-to-ihg-one-rewards-give-it-a-miss/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2026-07-15",
+  "end": "2026-07-30",
+  "bonus": 100.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-is-offering-a-70-100-transfer-bonus-to-ihg-one-rewards-give-it-a-miss/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2026-06-09",
+  "end": "2026-07-14",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-virgin-atlantic-30-percent-transfer-bonus/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Hilton",
+  "start": "2026-07-01",
+  "end": "2026-07-01",
+  "bonus": 200.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-july-up-to-200-transfer-bonus-to-hilton-give-this-a-wide-berth/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2026-05-16",
+  "end": "2026-06-30",
+  "bonus": 55.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-offering-65-transfer-bonus-to-marriott/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Southwest Rapid Rewards",
+  "start": "2026-05-15",
+  "end": "2026-06-05",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-chase-ultimate-rewards-to-southwest-rapid-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "TAP Air Portugal",
+  "start": "2026-06-01",
+  "end": "2026-06-01",
+  "bonus": 125.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-june-25-125-transfer-bonus-to-tap-air-portugal/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2026-05-01",
+  "end": "2026-05-27",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-from-chase-ultimate-rewards-to-air-france-klm-flying-blue/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2026-05-01",
+  "end": "2026-05-15",
+  "bonus": 65.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-offering-65-transfer-bonus-to-marriott/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "British Airways Avios",
+  "start": "2026-05-01",
+  "end": "2026-05-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-may-2026-40-100-transfer-bonus-to-avios-programs/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Iberia Avios",
+  "start": "2026-05-01",
+  "end": "2026-05-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-may-2026-40-100-transfer-bonus-to-avios-programs/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Aer Lingus Avios",
+  "start": "2026-05-01",
+  "end": "2026-05-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-may-2026-40-100-transfer-bonus-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2026-04-01",
+  "end": "2026-04-30",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-20-bonus-when-transferring-chase-ultimate-rewards-to-air-canada-aeroplan-stack-with-10-cardholder-bonus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2026-04-01",
+  "end": "2026-04-30",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/you-can-get-a-70-bonus-transferring-chase-ultimate-rewards-to-ihg-but-you-shouldnt/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Wyndham",
+  "start": "2026-04-01",
+  "end": "2026-04-01",
+  "bonus": 125.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-april-2026-up-to-125-transfer-bonus-to-wyndham/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2026-03-01",
+  "end": "2026-03-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-from-chase-ultimate-rewards-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Iberia Avios",
+  "start": "2026-03-01",
+  "end": "2026-03-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-from-chase-ultimate-rewards-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Aer Lingus Avios",
+  "start": "2026-03-01",
+  "end": "2026-03-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-from-chase-ultimate-rewards-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Wyndham",
+  "start": "2026-03-05",
+  "end": "2026-03-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-chase-ultimate-rewards-to-wyndham-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "JAL (Japan Airlines) Mileage Bank",
+  "start": "2026-03-01",
+  "end": "2026-03-01",
+  "bonus": 125.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-march-get-a-25-125-transfer-bonus-to-japan-airlines/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2026-02-01",
+  "end": "2026-02-28",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/50-transfer-bonus-to-marriott-from-chase-ultimate-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2026-02-14",
+  "end": "2026-02-28",
+  "bonus": 40.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-40-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Accor Live Limitless",
+  "start": "2026-02-01",
+  "end": "2026-02-01",
+  "bonus": 125.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-feb-1-accor-transfer-bonus-more-free-rent-winners/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2025-12-01",
+  "end": "2026-01-15",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-70-bonus-when-transferring-chase-ultimate-rewards-to-ihg-but-dont-do-it/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2025-11-24",
+  "end": "2026-01-05",
+  "bonus": 25.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/up-to-25-transfer-bonus-from-chase-ultimate-rewards-to-air-canada-aeroplan/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2025-11-21",
+  "end": "2025-12-05",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-40-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "British Airways Avios",
+  "start": "2025-12-01",
+  "end": "2025-12-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-get-50-100-transfer-bonus-to-avios-25-100-bonus-on-gift-card-redemptions/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Iberia Avios",
+  "start": "2025-12-01",
+  "end": "2025-12-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-get-50-100-transfer-bonus-to-avios-25-100-bonus-on-gift-card-redemptions/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Aer Lingus Avios",
+  "start": "2025-12-01",
+  "end": "2025-12-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-get-50-100-transfer-bonus-to-avios-25-100-bonus-on-gift-card-redemptions/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2025-11-14",
+  "end": "2025-11-30",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-offering-70-transfer-bonus-to-marriott-best-ever/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2025-11-07",
+  "end": "2025-11-20",
+  "bonus": 40.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-40-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Southwest Rapid Rewards",
+  "start": "2025-10-23",
+  "end": "2025-11-06",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/25-transfer-bonus-from-chase-ultimate-rewards-to-southwest-rapid-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Etihad Guest",
+  "start": "2025-11-01",
+  "end": "2025-11-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/november-2025-rent-day-up-to-100-transfer-bonus-to-etihad-guest-from-bilt-points/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2025-10-01",
+  "end": "2025-10-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-30-bonus-when-transferring-chase-ultimate-rewards-to-avios-programs-ba-iberia-aer-lingus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Iberia Avios",
+  "start": "2025-10-01",
+  "end": "2025-10-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-30-bonus-when-transferring-chase-ultimate-rewards-to-avios-programs-ba-iberia-aer-lingus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Aer Lingus Avios",
+  "start": "2025-10-01",
+  "end": "2025-10-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-a-30-bonus-when-transferring-chase-ultimate-rewards-to-avios-programs-ba-iberia-aer-lingus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2025-10-01",
+  "end": "2025-10-22",
+  "bonus": 80.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-offering-80-bonus-when-transferring-points-to-ihg-but-dont/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2025-09-10",
+  "end": "2025-09-30",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-from-chase-ultimate-rewards-to-air-france-klm-flying-blue/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2025-08-16",
+  "end": "2025-09-04",
+  "bonus": 100.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/100-transfer-bonus-from-chase-ultimate-rewards-to-ihg-one-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2025-09-01",
+  "end": "2025-09-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": true,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-september-up-to-100-virgin-transfer-bonus-ongoing-virgin-voyages-status-match/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2025-07-01",
+  "end": "2025-08-15",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/65-transfer-bonus-from-chase-ultimate-rewards-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Avianca LifeMiles",
+  "start": "2025-08-01",
+  "end": "2025-08-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-august-get-up-to-100-transfer-bonus-to-avianca-lifemiles/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2025-06-05",
+  "end": "2025-07-17",
+  "bonus": 30.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/stackable-20-transfer-bonus-to-air-canada-aeroplan-from-chase-stack-w-cardholder-bonus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2025-06-15",
+  "end": "2025-06-30",
+  "bonus": 65.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/65-transfer-bonus-from-chase-ultimate-rewards-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2025-05-01",
+  "end": "2025-06-15",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/25-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Accor Live Limitless",
+  "start": "2025-06-01",
+  "end": "2025-06-01",
+  "bonus": 200.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-june-up-to-200-transfer-bonus-to-accor-live-limitless-all/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2025-05-01",
+  "end": "2025-05-31",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/25-transfer-bonus-to-air-france-klm-flying-blue-from-chase/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Southwest Rapid Rewards",
+  "start": "2025-05-01",
+  "end": "2025-05-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rewards-up-to-100-transfer-bonus-to-southwest-rapid-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2025-04-01",
+  "end": "2025-04-30",
+  "bonus": 80.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/ignore-the-80-chase-transfer-bonus-to-ihg-one-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "British Airways Avios",
+  "start": "2025-04-01",
+  "end": "2025-04-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilts-april-rent-day-promos-up-to-100-transfer-bonus-to-avios-up-to-100-bonus-on-lyft-redemptions/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Aer Lingus Avios",
+  "start": "2025-04-01",
+  "end": "2025-04-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilts-april-rent-day-promos-up-to-100-transfer-bonus-to-avios-up-to-100-bonus-on-lyft-redemptions/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Iberia Avios",
+  "start": "2025-04-01",
+  "end": "2025-04-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilts-april-rent-day-promos-up-to-100-transfer-bonus-to-avios-up-to-100-bonus-on-lyft-redemptions/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2025-03-01",
+  "end": "2025-03-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-chase-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2025-02-15",
+  "end": "2025-03-31",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/50-transfer-bonus-to-marriott-from-chase-ultimate-rewards"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Aer Lingus Avios",
+  "start": "2025-03-01",
+  "end": "2025-03-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-chase-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Iberia Avios",
+  "start": "2025-03-01",
+  "end": "2025-03-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-chase-to-avios-programs/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Hilton",
+  "start": "2025-03-01",
+  "end": "2025-03-01",
+  "bonus": 200.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-march-150-200-transfer-bonus-to-hilton-honors/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2025-02-03",
+  "end": "2025-02-17",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2025-02-08",
+  "end": "2025-02-09",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-transfer-bonus-from-chase-ultimate-rewards-to-british-airways-avios/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Avianca LifeMiles",
+  "start": "2025-02-01",
+  "end": "2025-02-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/up-to-100-transfer-bonus-to-avianca-lifemiles-from-bilt-rewards-for-rent-day/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2024-12-04",
+  "end": "2025-01-15",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/3-chase-ultimate-rewards-transfer-bonuses-aeroplan-20-flying-blue-20-ihg-70/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2024-12-04",
+  "end": "2025-01-15",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/3-chase-ultimate-rewards-transfer-bonuses-aeroplan-20-flying-blue-20-ihg-70/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2024-12-04",
+  "end": "2025-01-15",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/3-chase-ultimate-rewards-transfer-bonuses-aeroplan-20-flying-blue-20-ihg-70/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2024-10-15",
+  "end": "2024-11-30",
+  "bonus": 40.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-40-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2024-09-15",
+  "end": "2024-11-15",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-offering-50-transfer-bonus-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "British Airways Avios",
+  "start": "2024-11-01",
+  "end": "2024-11-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": true,
+  "url": "https://frequentmiler.com/bilt-november-rent-day-50-100-avios-transfer-bonus-waived-rent-transactions-fees-for-alaska-cardholders-more/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2024-10-01",
+  "end": "2024-10-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-giving-30-transfer-bonus-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Aer Lingus Avios",
+  "start": "2024-10-01",
+  "end": "2024-10-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-giving-30-transfer-bonus-to-avios-programs/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Iberia Avios",
+  "start": "2024-10-01",
+  "end": "2024-10-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-giving-30-transfer-bonus-to-avios-programs/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Avianca LifeMiles",
+  "start": "2024-09-01",
+  "end": "2024-09-01",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-september-transfer-bonuses-for-lifemiles-virgin-atlantic-virgin-voyages-promo/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2024-09-01",
+  "end": "2024-09-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-september-transfer-bonuses-for-lifemiles-virgin-atlantic-virgin-voyages-promo/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2024-08-01",
+  "end": "2024-08-14",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-offering-70-transfer-bonus-to-marriott-best-ever/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2024-06-15",
+  "end": "2024-07-31",
+  "bonus": 30.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/stackable-20-transfer-bonus-to-air-canada-aeroplan-from-chase-stack-w-cardholder-bonus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2024-07-01",
+  "end": "2024-07-31",
+  "bonus": 80.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/80-transfer-bonus-to-ihg-from-chase-ultimate-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Alaska MileagePlan",
+  "start": "2024-07-01",
+  "end": "2024-07-01",
+  "bonus": 100.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-for-july-up-to-100-alaska-airlines-transfer-bonus-alaska-status-match/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2024-05-01",
+  "end": "2024-06-15",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/2-chase-transfer-bonuses-30-to-virgin-atlantic-40-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2024-05-01",
+  "end": "2024-06-15",
+  "bonus": 40.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/2-chase-transfer-bonuses-30-to-virgin-atlantic-40-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2024-03-15",
+  "end": "2024-04-30",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/25-transfer-bonus-to-air-france-klm-flying-blue-from-chase/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Cathay Pacific Asia Miles",
+  "start": "2023-12-29",
+  "end": "2024-03-31",
+  "bonus": 10.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/cathay-pacific-asia-miles-10-transfer-bonus-from-credit-card-partners/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2024-02-18",
+  "end": "2024-03-16",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-citi-to-virgin-atlantic-flying-club/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2024-02-01",
+  "end": "2024-03-01",
+  "bonus": 60.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/current-point-transfer-bonuses/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Air Canada Aeroplan",
+  "start": "2024-02-01",
+  "end": "2024-02-01",
+  "bonus": 150.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/75-150-transfer-bonus-to-air-canada-aeroplan-with-bilt-rent-day-promo/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2023-12-04",
+  "end": "2024-01-15",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-20-transfer-bonus-to-aeroplan-ends-1-15-24/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "JetBlue",
+  "start": "2023-11-15",
+  "end": "2024-01-10",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-25-transfer-bonus-from-chase-ultimate-rewards-to-jetblue-trueblue/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2024-01-01",
+  "end": "2024-01-01",
+  "bonus": 150.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-promos-75-150-transfer-bonuses-to-flying-blue-virgin-ihg/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "IHG",
+  "start": "2024-01-01",
+  "end": "2024-01-01",
+  "bonus": 150.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-promos-75-150-transfer-bonuses-to-flying-blue-virgin-ihg/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2024-01-01",
+  "end": "2024-01-01",
+  "bonus": 150.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rent-day-promos-75-150-transfer-bonuses-to-flying-blue-virgin-ihg/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2023-10-16",
+  "end": "2023-11-30",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-giving-25-bonus-when-transferring-ultimate-rewards-to-air-france-klm-flying-blue/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2023-10-01",
+  "end": "2023-11-15",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/get-30-bonus-when-transferring-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Emirates Skywards",
+  "start": "2023-11-01",
+  "end": "2023-11-01",
+  "bonus": 150.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-november-rent-day-up-to-150-transfer-bonus-to-emirates-skywards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2023-08-01",
+  "end": "2023-09-30",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-offering-50-transfer-bonus-to-marriott/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2023-08-29",
+  "end": "2023-09-22",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-offering-30-transfer-bonus-to-avios/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2023-08-01",
+  "end": "2023-08-01",
+  "bonus": 150.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-august-rent-day-up-to-150-transfer-bonus-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2023-07-01",
+  "end": "2023-07-31",
+  "bonus": 70.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/70-transfer-bonus-to-ihg-one-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2023-06-15",
+  "end": "2023-07-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-bonus-when-transferring-chase-ultimate-rewards-to-aeroplan/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2023-05-01",
+  "end": "2023-06-15",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-chase-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2023-04-01",
+  "end": "2023-05-15",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/25-transfer-bonus-from-ultimate-rewards-to-air-france-klm-flying-blue/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2023-05-01",
+  "end": "2023-05-01",
+  "bonus": 100.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-rewards-get-100-transfer-bonus-to-flying-blue-may-1-only-new-promo-rewards/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Hawaiian Miles",
+  "start": "2023-02-01",
+  "end": "2023-02-01",
+  "bonus": 100.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-100-transfer-bonus-to-hawaiian-airlines-feb-1-only/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2022-11-01",
+  "end": "2022-12-20",
+  "bonus": 40.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-ultimate-rewards-40-transfer-bonus-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "IHG",
+  "start": "2022-12-01",
+  "end": "2022-12-01",
+  "bonus": 100.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/bilt-earn-double-points-on-bilt-mastercard-get-100-transfer-bonus-to-ihg/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air Canada Aeroplan",
+  "start": "2022-11-01",
+  "end": "2022-11-30",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/wow-30-transfer-bonus-to-aeroplan-from-ultimate-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2022-10-01",
+  "end": "2022-11-12",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-chase-ultimate-rewards-to-virgin-atlantic/"
+ },
+ {
+  "bank": "Bilt",
+  "partner": "Cathay Pacific Asia Miles",
+  "start": "2022-09-14",
+  "end": "2022-11-12",
+  "bonus": 15.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/cathay-pacific-asia-miles-10-15-multi-partner-transfer-bonus/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2022-06-01",
+  "end": "2022-08-19",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/50-transfer-bonus-from-chase-ultimate-rewards-to-marriott-bonvoy/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2022-07-15",
+  "end": "2022-08-15",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/50-transfer-bonus-from-chase-ultimate-rewards-to-ihg-one-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2022-06-01",
+  "end": "2022-07-31",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-from-chase-ultimate-rewards-to-british-airways-avios/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Virgin Atlantic Flying Club",
+  "start": "2022-05-01",
+  "end": "2022-06-15",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-30-transfer-bonus-to-virgin-atlantic-get-delta-one-to-europe-for-39000-points/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Air France KLM Flying Blue",
+  "start": "2022-04-01",
+  "end": "2022-05-15",
+  "bonus": 25.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/transfer-bonus-from-chase-ultimate-rewards-to-air-francce-klm-flying-blue/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2021-11-01",
+  "end": "2021-12-24",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/50-transfer-bonus-to-marriott-bonvoy-from-chase-ultimate-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Singapore Airlines KrisFlyer",
+  "start": "2021-10-26",
+  "end": "2021-11-22",
+  "bonus": 15.0,
+  "variable": true,
+  "targeted": false,
+  "url": "https://frequentmiler.com/singapore-airlines-offering-12-15-transfer-bonus-stack-with-status-promo/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2021-08-30",
+  "end": "2021-09-26",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/30-transfer-bonus-to-avios-from-chase-ultimate-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Marriott Bonvoy",
+  "start": "2021-07-01",
+  "end": "2021-08-31",
+  "bonus": 50.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/50-transfer-bonus-to-marriott-from-ultimate-rewards/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Singapore Airlines KrisFlyer",
+  "start": "2020-11-16",
+  "end": "2021-01-15",
+  "bonus": 15.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/15-bonus-bank-points-to-singapore-krisflyer/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2020-11-09",
+  "end": "2020-12-09",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-transfer-bonus-to-avios/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "Southwest Rapid Rewards",
+  "start": "2020-10-01",
+  "end": "2020-10-31",
+  "bonus": 20.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/20-bonus-chase-ultimate-rewards-to-southwest-ends-10-31-20/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "IHG",
+  "start": "2020-08-01",
+  "end": "2020-08-31",
+  "bonus": 60.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-transfer-bonus-to-ihg/"
+ },
+ {
+  "bank": "Chase",
+  "partner": "British Airways Avios",
+  "start": "2019-04-22",
+  "end": "2019-06-17",
+  "bonus": 30.0,
+  "variable": false,
+  "targeted": false,
+  "url": "https://frequentmiler.com/chase-transfer-bonus-to-avios/"
+ }
+];
+const $=s=>document.querySelector(s), buttons=document.querySelectorAll('nav button')
+const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/New_York'})
+const fmt=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+if(Date.parse(today)-Date.parse('2027-01-01')>172800000) $('#stamp').textContent+=' • Snapshot may be stale'
+let bank='All',limit=10
+function card(o){
+ const el=document.createElement('article')
+ el.innerHTML='<b></b><span><b></b><small></small></span><span><strong></strong><i></i></span><span><b></b><small>Partner high</small></span><span><a>Details ↗</a><small></small></span>'
+ const [rank,name,rate,peak,dates]=el.children
+ rank.textContent='#'+o.rank
+ name.firstChild.textContent=o.partner
+ name.lastChild.textContent=o.bank+(o.targeted?' · Targeted':'')
+ rate.firstChild.textContent=(o.variable?'Up to ':'')+o.bonus+'%'
+ rate.lastChild.style.setProperty('--w',100*o.bonus/o.high+'%')
+ peak.firstChild.textContent=o.high+'%'
+ dates.firstChild.href=o.url
+ dates.lastChild.textContent=(o.end>=today?'Ends ':'Ended ')+fmt(o.end)
+ dates.title=fmt(o.start)+' – '+fmt(o.end)
+ return el
+}
+function draw(){
+ const pool=offers.filter(o=>o.start<=today&&(bank==='All'||o.bank===bank))
+ .sort((a,b)=>b.bonus-a.bonus||b.end.localeCompare(a.end))
+ pool.forEach(o=>{
+ o.rank=1+pool.findIndex(x=>x.bonus===o.bonus)
+ o.high=pool.find(x=>x.bank===o.bank&&x.partner===o.partner).bonus
+ })
+ const rows=pool.filter(o=>o.partner.toLowerCase().includes($('input').value.trim().toLowerCase()))
+ const active=rows.filter(o=>o.end>=today)
+ $('#day').textContent='CURRENT OFFERS  /  '+fmt(today)
+ $('#live').replaceChildren(...active.map(card))
+ if(!active.length) $('#live').innerHTML='<h2>No matching active bonuses listed</h2>Check your rewards account for targeted offers.'
+ $('#count').textContent=rows.length+' offers · '+bank+' ranking'
+ $('#list').replaceChildren(...rows.slice(0,limit).map(card))
+ if(!rows.length) $('#list').textContent='No matches. Try another partner or bank.'
+ $('#more').hidden=rows.length<=limit
+}
+buttons.forEach(b=>b.onclick=()=>{
+ bank=b.textContent
+ buttons.forEach(x=>x.setAttribute('aria-pressed',x===b))
+ limit=10;draw()
+})
+$('input').oninput=()=>{limit=10;draw()}
+$('#more').onclick=()=>{limit+=20;draw()}
+draw()
+</script></html>
