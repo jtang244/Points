@@ -22,11 +22,77 @@ footer{padding:24px 0 60px;font-size:14px}#more{display:block;margin:18px auto}#
 .reference b,.estimate b{color:#006b58}
 details{margin-top:10px;font-size:14px;color:#40595b}summary{cursor:pointer}
 .estimate{grid-column:2/-1;margin-top:8px;font-size:14px;color:#40595b}
+:root{--focus:#f07b20;--sky:#184998;--ink:#102b53}
+body{width:min(1120px,92%);color:var(--ink);background:#f2f6fc;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border:none;padding:22px 0}
+header b{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-.045em}
+header svg{width:32px;height:32px}
+small,p,footer,.estimate,details{color:#47607e}
+.flight{position:relative;isolation:isolate;overflow:hidden;background:#12356b;color:white;border-radius:16px 16px 0 0;padding:36px 35% 28px 32px}
+.flight h1{margin:0;font-weight:740;line-height:1.12;font-size:clamp(30px,4.4vw,55px);text-wrap:balance}
+.flight p{margin:12px 0 16px;color:#e7f1ff;max-width:52ch}
+.flight .route{position:absolute;right:0;top:50%;transform:translateY(-50%);width:36%;max-height:100%;z-index:-1}
+.reference{padding:16px 32px;gap:12px 24px;background:#fff;border-radius:0 0 16px 16px;border-top:2px dashed #bed3ed}
+.reference b,.estimate b,strong{color:#076b61}
+details{padding:0 0 0 4px}
+summary{font-weight:600;width:fit-content;padding:8px 0}
+nav{margin:18px 0}
+nav>div{display:flex;gap:4px;padding:4px;border:1px solid #c7d6e8;background:white;border-radius:11px}
+button,input{border-radius:8px;border-color:#c5d5e8}
+nav button{font-weight:600;min-height:44px;border:0;padding:8px 22px}
+button[aria-pressed=true]{background:var(--sky)}
+input{width:min(330px,100%);padding-inline:16px}
+section{border-radius:8px;background:#e0edff;color:var(--ink);border-left:5px solid #235bae;padding:17px 24px}
+section small,section a{color:var(--sky)}
+section h2{font-size:21px;margin:6px 0}
+#day{font-size:15px;font-weight:650}
+.line{margin:28px 0 8px}
+.line h2{margin:0}
+article{border-color:#d5e1ee;row-gap:4px;padding:18px 22px}
+article>b{font-size:21px;color:#335a9e;letter-spacing:-.04em}
+article a{color:#164eaa;font-weight:600}
+article i{background:linear-gradient(90deg,#128176 var(--w),#dfebe9 var(--w))}
+article:hover{background:#fafdff}
+#more{background:var(--sky);color:white}
+@media(max-width:760px){
+ header{padding:14px 0;gap:4px}
+ header small{font-size:12px}
+ .flight{padding:22px 18px 14px}
+ .flight .route{width:34%;top:4px;right:-4px;transform:none}
+ .flight h1{max-width:66%;font-size:clamp(26px,6.5vw,35px)}
+ .flight p{font-size:15px;margin:12px 0 6px}
+ .reference{padding:14px 18px;gap:4px 16px;font-size:15px}
+ nav>div,input{width:100%}
+ nav button{flex:1;padding:8px 10px}
+ section{padding:14px}
+ article{padding:14px 10px;row-gap:8px}
+ article b,article strong{overflow-wrap:anywhere}
+ article>b{font-size:16px}
+ .estimate{grid-column:1/-1}
+}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
-<header><b>◉ &nbsp;Transfer Radar</b><small id=stamp>Source checked CHECKED</small></header>
+<header><b><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#144394" stroke-width="2.5"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="9"/><path d="M18 18L33 3" stroke="#ea6914" stroke-width="4"/><circle cx="18" cy="18" r="3" fill="#144394"/></svg>Transfer Radar</b><small id=stamp>Source checked CHECKED</small></header>
+<div class="flight"><svg class="route" viewBox="0 0 420 230" fill="none" aria-hidden="true">
+ <g stroke="#74a5ec" stroke-width="1" opacity=".56" transform="rotate(-28 217 134)">
+ <circle cx="217" cy="134" r="120"/><ellipse cx="217" cy="134" rx="58" ry="120"/><ellipse cx="217" cy="134" rx="98" ry="120"/>
+ <path d="M97 134h240M217 14v240M110 80q107 28 214 0M110 188q107-28 214 0M146 38q71 21 142 0"/>
+ </g>
+ <path d="M24 192C118 72 214 190 171 198C115 209 132 98 292 72" stroke="#ffd07e" stroke-width="2.5" stroke-dasharray="7 6"/>
+ <circle cx="24" cy="192" r="6" fill="#ffb546" stroke="white" stroke-width="3"/>
+ <g transform="translate(303 70) rotate(-28) scale(1.1)">
+ <path d="M-49-4l-17-24h12l24 20h14l-21-61h17L16-9h39q19 2 23 9-4 7-23 9H16l-36 60h-17l21-61h-14l-24 20h-12l17-24Z" fill="#fff"/>
+ <path d="M-47 1H77q-6 6-21 8H16l-36 60h-17l21-61h-14l-24 20h-12z" fill="#b9dcff"/>
+ <path d="M-65-28h11l23 20-17 3zm0 56h11l23-20-17-3z" fill="#ffa442"/>
+ </g>
+ <path d="M78 27l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM367 160l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#ffca73"/>
+</svg>
 <h1>Point transfer bonuses</h1>
 <p>Compare Bilt Rewards and Chase Ultimate Rewards offers with their historical highs.</p>
-<div class=reference><span>Estimated travel value per 1,000 points</span><b>Bilt $15.50</b><b>Chase $15.00</b></div>
+</div><div class=reference><span>Estimated travel value per 1,000 points</span><b>Bilt $15.50</b><b>Chase $15.00</b></div>
 <details><summary>How estimates work</summary>
 <p>Each offer shows the estimated value of 1,000 bank points after transfer at the displayed bonus. We multiply 1,000 by the base transfer ratio and bonus multiplier, then apply the partner's estimated point value. We assume 1:1 except for Bilt to Accor (3:2) and Amtrak (2:1).</p>
 <p>We use a January 2027 snapshot of <a href="https://frequentmiler.com/reasonable-redemption-values-rrvs/">Frequent Miler’s redemption values</a> for all years. We use British Airways for other Avios, Atmos for Alaska and Hawaiian, and $1.10 per euro for Accor. An asterisk marks a 1¢ assumption where we lack a valuation. Actual redemption value varies. Estimates exclude fees, minimums, rounding and costs to unlock bonuses.</p></details>
@@ -89,7 +155,7 @@ function draw(){
  })
  const rows=pool.filter(o=>o.partner.toLowerCase().includes($('input').value.trim().toLowerCase()))
  const active=rows.filter(o=>o.end>=today)
- $('#day').textContent='CURRENT OFFERS  /  '+fmt(today)
+ $('#day').textContent='Current offers for '+fmt(today)
  $('#live').replaceChildren(...active.map(card))
  if(!active.length) $('#live').innerHTML='<h2>No matching active bonuses listed</h2>Check your rewards account for targeted offers.'
  $('#count').textContent=rows.length+' offers · '+bank+' ranking'
