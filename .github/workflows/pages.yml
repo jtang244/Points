@@ -11,13 +11,25 @@ permissions:
   id-token: write
 concurrency: pages
 jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
   publish:
+    if: github.ref == 'refs/heads/gh-pages'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - run: python3 refresh.py
       - uses: actions/upload-pages-artifact@v3
         with:
