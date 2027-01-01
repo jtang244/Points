@@ -74,6 +74,20 @@ article:hover{background:#fafdff}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+#wallet{margin:22px 0;background:white;border-radius:16px;padding:clamp(15px,3vw,28px);border:1px solid #d5e1ee}
+#wallet h2{margin:0}
+#wallet p{margin:6px 0 16px}
+#wallet button{color:var(--sky);font-weight:600;padding:9px 12px;font-size:14px}
+.walletHead,#total{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.account{display:grid;grid-template-columns:1.35fr 1fr .8fr .8fr 1.55fr auto;align-items:end;gap:12px;border-top:1px solid #e2ebf5;padding:14px 0}
+.account label,.range{font-size:13px;color:#47607e;font-weight:600;min-width:0}
+.account input,.range b{margin-top:5px;display:block;color:var(--ink);font-size:16px;font-weight:500;padding:10px;width:100%;min-width:0}
+.range b{padding:9px 0;font-weight:650;color:#076b61;overflow-wrap:anywhere}
+.range.invalid b{color:#aa3224;font-size:14px}
+#total{background:#eaf3ff;padding:16px 22px;border-radius:12px;margin:16px 0 10px;font-size:14px}
+#total strong{display:block;color:#12356b;font-size:clamp(20px,3vw,28px);overflow-wrap:anywhere}
+#total div{flex:1;min-width:0}
+@media(max-width:850px){.account{grid-template-columns:1fr 1fr}.account button{justify-self:end}#total{padding:12px;flex-wrap:wrap}#total div{flex:1 1 125px}}
 </style>
 <header><b><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#144394" stroke-width="2.5"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="9"/><path d="M18 18L33 3" stroke="#ea6914" stroke-width="4"/><circle cx="18" cy="18" r="3" fill="#144394"/></svg>Transfer Radar</b><small id=stamp>Source checked CHECKED</small></header>
 <div class="flight"><svg class="route" viewBox="0 0 420 230" fill="none" aria-hidden="true">
@@ -96,6 +110,15 @@ article:hover{background:#fafdff}
 <details><summary>How estimates work</summary>
 <p>Each offer shows the estimated value of 1,000 bank points after transfer at the displayed bonus. We multiply 1,000 by the base transfer ratio and bonus multiplier, then apply the partner's estimated point value. We assume 1:1 except for Bilt to Accor (3:2) and Amtrak (2:1).</p>
 <p>We use a January 2027 snapshot of <a href="https://frequentmiler.com/reasonable-redemption-values-rrvs/">Frequent Miler’s redemption values</a> for all years. We use British Airways for other Avios, Atmos for Alaska and Hawaiian, and $1.10 per euro for Accor. An asterisk marks a 1¢ assumption where we lack a valuation. Actual redemption value varies. Estimates exclude fees, minimums, rounding and costs to unlock bonuses.</p></details>
+<div id="wallet">
+<div class="walletHead"><h2>Points calculator</h2><button id="reset">Reset calculator</button></div>
+<p>Enter balances to estimate your travel budget. Adjust the low and high values in cents per point. For Chase cash back at 1¢ per point, enter 1 in both fields.</p>
+<div id="accounts"></div>
+<div class="walletHead"><button id="add">+ Add program</button><small>Inputs stay on this page and clear on reload.</small></div>
+<div id="total" aria-live="polite"><div>Estimated minimum<strong id="low"></strong></div><div>Estimated maximum<strong id="high"></strong></div></div>
+<small>Starting ranges use 25% below and above each reference value, rounded to 0.01¢. These are editable scenarios, not guaranteed limits. Transfer bonuses are excluded. Count each balance only once.</small>
+<datalist id="programs"></datalist>
+</div>
 <nav><div><button aria-pressed=true>All</button> <button>Bilt</button> <button>Chase</button></div>
 <input type=search placeholder="Search partners" aria-label="Search partners"></nav>
 <section><small id=day></small><div id=live></div></section>
@@ -118,6 +141,62 @@ const cents = new Map(Object.entries({
  'Southwest Rapid Rewards':1.3, 'Virgin Atlantic Flying Club':1.5,
  'Accor Live Limitless':2.2, Hilton:0.35, IHG:0.59, 'Marriott Bonvoy':0.73, Wyndham:0.57
 }))
+const references=new Map([['Bilt',1.55],['Chase',1.5],['Chase · Card 1',1.5],['Chase · Card 2',1.5],...cents])
+for(const name of references.keys()){
+ const option=document.createElement('option')
+ option.value=name
+ $('#programs').append(option)
+}
+const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
+function calculate(){
+ let min=0,max=0,valid=true
+ for(const row of document.querySelectorAll('.account')){
+  const [,balance,low,high]=row.querySelectorAll('input')
+  const raw=balance.value.trim().replace(/^(\d{1,3})(,\d{3})+$/,s=>s.replaceAll(',',''))
+  const points=Number(raw)
+  const rates=[low,high].map(field=>Math.round(Number(field.value)*100))
+  const [a,b]=rates
+  let error=''
+  if(!/^\d*$/.test(raw)||!Number.isSafeInteger(points)) error='Enter whole points'
+  else if(!raw&&!low.value&&!high.value) {row.querySelector('.range b').textContent='—';row.querySelector('.range').classList.remove('invalid');continue}
+  else if([low,high].some(f=>!/^\d*\.?\d{0,2}$/.test(f.value)||!Number.isFinite(parseFloat(f.value)))) error='Enter cents with up to 2 decimals'
+  else if(a>b) error='Low must be ≤ high'
+  else if(!Number.isSafeInteger(points*b+max)) error='Amount too large'
+  const output=row.querySelector('.range')
+  output.classList.toggle('invalid',!!error)
+  output.querySelector('b').textContent=error||usd.format(points*a/10000)+' – '+usd.format(points*b/10000)
+  if(error) valid=false
+  else {min+=points*a;max+=points*b}
+ }
+ $('#low').textContent=valid?usd.format(min/10000):'—'
+ $('#high').textContent=valid?usd.format(max/10000):'—'
+}
+function addAccount(name=''){
+ const row=document.createElement('div')
+ row.className='account'
+ row.innerHTML='<label>Program<input list="programs" placeholder="Choose or type"></label><label>Points<input inputmode="numeric" placeholder="0"></label><label>Low (¢/pt)<input inputmode="decimal"></label><label>High (¢/pt)<input inputmode="decimal"></label><div class="range">Estimated value<b></b></div><button>Remove</button>'
+ const [program,balance,low,high]=row.querySelectorAll('input')
+ program.value=name
+ function defaults(){
+  const ref=references.get(program.value)
+  low.value=ref==null?'':(Math.round(ref*75)/100).toFixed(2)
+  high.value=ref==null?'':(Math.round(ref*125)/100).toFixed(2)
+ }
+ defaults()
+ program.onchange=()=>{if(references.has(program.value)) defaults();calculate()}
+ row.oninput=calculate
+ row.querySelector('button').onclick=()=>{row.remove();calculate()}
+ $('#accounts').append(row)
+ calculate()
+ if(!name) program.focus()
+}
+function resetWallet(){
+ $('#accounts').replaceChildren()
+ for(const program of ['Bilt','Chase · Card 1','Chase · Card 2','Hilton']) addAccount(program)
+}
+$('#add').onclick=()=>addAccount()
+$('#reset').onclick=resetWallet
+resetWallet()
 function estimate(o){
  const ratio=o.bank==='Bilt' ? (o.partner==='Accor Live Limitless'?2/3:o.partner==='Amtrak Guest Rewards'?0.5:1) : 1
  const points=1000*ratio*(1+o.bonus/100)
@@ -153,7 +232,7 @@ function draw(){
  o.rank=1+pool.findIndex(x=>x.bonus===o.bonus)
  o.high=pool.find(x=>x.bank===o.bank&&x.partner===o.partner).bonus
  })
- const rows=pool.filter(o=>o.partner.toLowerCase().includes($('input').value.trim().toLowerCase()))
+ const rows=pool.filter(o=>o.partner.toLowerCase().includes($('nav input').value.trim().toLowerCase()))
  const active=rows.filter(o=>o.end>=today)
  $('#day').textContent='Current offers for '+fmt(today)
  $('#live').replaceChildren(...active.map(card))
@@ -168,7 +247,7 @@ buttons.forEach(b=>b.onclick=()=>{
  buttons.forEach(x=>x.setAttribute('aria-pressed',x===b))
  limit=10;draw()
 })
-$('input').oninput=()=>{limit=10;draw()}
+$('nav input').oninput=()=>{limit=10;draw()}
 $('#more').onclick=()=>{limit+=20;draw()}
 draw()
 </script></html>
